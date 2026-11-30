@@ -118,6 +118,15 @@ void sgemm_vectorize(const float* __restrict__ A,
                      float* __restrict__ C,
                      int M, int N, int K) {
 
+    static_assert(BK % 4 == 0,                    "BK must be a multiple of 4");                                                                                                                                 
+    static_assert(BN % 4 == 0,                    "BN must be a multiple of 4");                                                                                                                                 
+    static_assert(TM % 4 == 0,                    "TM must be a multiple of 4");                                                                                                                                 
+    static_assert(TN % 4 == 0,                    "TN must be a multiple of 4");                                                                                                                                 
+    static_assert((BM * BK) % (4 * THREADS) == 0, "A tile must split evenly across threads");                                                                                                                    
+    static_assert((BK * BN) % (4 * THREADS) == 0, "B tile must split evenly across threads");                                                                                                                    
+    static_assert(BM % A_ROW_STRIDE == 0,         "A_ROW_STRIDE must divide BM");                                                                                                                                
+    static_assert(BK % B_ROW_STRIDE == 0,         "B_ROW_STRIDE must divide BK");                                                                                                                                
+
     const int b_row = blockIdx.y; // BM-row tile index
     const int b_col = blockIdx.x; // BN-col tile index
 
